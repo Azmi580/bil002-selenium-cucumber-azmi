@@ -86,7 +86,7 @@ public final class DriverFactory {
     private static ChromeOptions createChromeOptions() {
         ChromeOptions options = new ChromeOptions();
 
-        boolean headless = Boolean.parseBoolean(System.getProperty("headless", "false"));
+        boolean headless = Boolean.parseBoolean(System.getProperty("headless", "true"));
         if (headless) {
             options.addArguments(
                     "--headless=new",

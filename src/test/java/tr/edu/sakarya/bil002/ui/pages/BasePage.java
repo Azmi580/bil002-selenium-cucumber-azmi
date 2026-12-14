@@ -15,7 +15,7 @@ import java.util.Objects;
 /**
  * Tum Page Object siniflari icin ortak explicit-wait tabanli temel sayfa sinifi.
  */
-public class BasePage {
+public abstract class BasePage {
 
     private static final long DEFAULT_TIMEOUT_SECONDS = 10L;
 
@@ -27,7 +27,7 @@ public class BasePage {
      *
      * @param driver aktif WebDriver ornegi
      */
-    public BasePage(WebDriver driver) {
+    protected BasePage(WebDriver driver) {
         this.driver = Objects.requireNonNull(driver, "WebDriver null olamaz.");
         this.wait = new WebDriverWait(this.driver, Duration.ofSeconds(resolveTimeoutSeconds()));
     }
@@ -38,7 +38,7 @@ public class BasePage {
      * @param locator hedef element locator'i
      * @return gorunur hale gelen WebElement
      */
-    public WebElement waitVisible(By locator) {
+    protected WebElement waitVisible(By locator) {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
 
@@ -48,7 +48,7 @@ public class BasePage {
      * @param locator hedef element locator'i
      * @return tiklanabilir hale gelen WebElement
      */
-    public WebElement waitClickable(By locator) {
+    protected WebElement waitClickable(By locator) {
         return wait.until(ExpectedConditions.elementToBeClickable(locator));
     }
 
@@ -57,7 +57,7 @@ public class BasePage {
      *
      * @param locator tiklanacak element locator'i
      */
-    public void click(By locator) {
+    protected void click(By locator) {
         waitClickable(locator).click();
     }
 
@@ -68,7 +68,7 @@ public class BasePage {
      * @param locator metin girilecek alan locator'i
      * @param text    yazilacak metin (null veya bos ise yalnizca temizleme yapilir)
      */
-    public void type(By locator, String text) {
+    protected void type(By locator, String text) {
         WebElement element = waitVisible(locator);
         element.clear();
         String safeText = text == null ? "" : text;
@@ -83,7 +83,7 @@ public class BasePage {
      * @param locator hedef element locator'i
      * @return elementin gorunen metni
      */
-    public String getText(By locator) {
+    protected String getText(By locator) {
         return waitVisible(locator).getText();
     }
 
@@ -95,7 +95,7 @@ public class BasePage {
      * @param locator kontrol edilecek element locator'i
      * @return element gorunurse true, zaman asiminda false
      */
-    public boolean isVisible(By locator) {
+    protected boolean isVisible(By locator) {
         try {
             waitVisible(locator);
             return true;
@@ -112,7 +112,7 @@ public class BasePage {
      * @param timeout ozel bekleme suresi (null veya negatif olamaz)
      * @return element gorunurse true, zaman asiminda false
      */
-    public boolean isVisible(By locator, Duration timeout) {
+    protected boolean isVisible(By locator, Duration timeout) {
         Objects.requireNonNull(timeout, "Bekleme suresi (timeout) null olamaz.");
         if (timeout.isNegative()) {
             throw new IllegalArgumentException("Bekleme suresi negatif olamaz: " + timeout);
@@ -132,7 +132,7 @@ public class BasePage {
      * @param locator hedef element locator'i
      * @return gorunmez oldugunda true
      */
-    public boolean waitInvisible(By locator) {
+    protected boolean waitInvisible(By locator) {
         return wait.until(ExpectedConditions.invisibilityOfElementLocated(locator));
     }
 
@@ -142,8 +142,22 @@ public class BasePage {
      * @param urlFragment URL icinde aranan parca
      * @return kosul saglandiginda true
      */
-    public boolean waitUrlContains(String urlFragment) {
+    protected boolean waitUrlContains(String urlFragment) {
         return wait.until(ExpectedConditions.urlContains(urlFragment));
+    }
+
+    /**
+     * Mevcut sayfa URL'inin verilen parcayi icermesini bekler; zaman asiminda istisna yerine false dondurur.
+     *
+     * @param urlFragment URL icinde aranan parca
+     * @return kosul saglanirsa true, zaman asiminda false
+     */
+    protected boolean waitUrlContainsSafe(String urlFragment) {
+        try {
+            return waitUrlContains(urlFragment);
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     /**
@@ -152,7 +166,7 @@ public class BasePage {
      * @param locator hedef elementlerin locator'i
      * @return gorunur WebElement listesi
      */
-    public List<WebElement> findAllVisible(By locator) {
+    protected List<WebElement> findAllVisible(By locator) {
         return wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(locator));
     }
 
@@ -162,7 +176,7 @@ public class BasePage {
      * @param locator select elementi locator'i
      * @param value   secilecek option value degeri
      */
-    public void selectByValue(By locator, String value) {
+    protected void selectByValue(By locator, String value) {
         new Select(waitVisible(locator)).selectByValue(value);
     }
 
@@ -172,7 +186,7 @@ public class BasePage {
      * @param locator select elementi locator'i
      * @param text    secilecek option gorunen metni
      */
-    public void selectByVisibleText(By locator, String text) {
+    protected void selectByVisibleText(By locator, String text) {
         new Select(waitVisible(locator)).selectByVisibleText(text);
     }
 
@@ -192,6 +206,17 @@ public class BasePage {
      */
     public String getTitle() {
         return driver.getTitle();
+    }
+
+    /**
+     * Verilen urun adina ait SauceDemo urun karti konteynerinin XPath ifadesini uretir.
+     *
+     * @param urunAdi hedef urun adi
+     * @return urun karti XPath ifadesi
+     */
+    protected static String urunKartiXpath(String urunAdi) {
+        return "//div[@data-test='inventory-item'][.//div[@data-test='inventory-item-name' "
+                + "and normalize-space()=" + xpathLiteral(urunAdi) + "]]";
     }
 
     /**

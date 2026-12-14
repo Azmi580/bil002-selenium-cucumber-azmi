@@ -40,3 +40,4 @@ Feature: Ödeme Akışı ve Sipariş Doğrulaması
     And ödeme özetinden vazgeçilir
     Then ürünler sayfası görüntülenmelidir
     And sepet rozetindeki ürün sayısı 1 olmalıdır
+

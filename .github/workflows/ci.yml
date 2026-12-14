@@ -1,4 +1,4 @@
-name: UI Test Altyapi CI
+name: UI Test CI
 
 on:
   push:
@@ -20,13 +20,11 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Google Chrome kurulumu
-        uses: browser-actions/setup-chrome@v1
-        with:
-          install-chromedriver: true
+      - name: Google Chrome surumunu kontrol et
+        run: google-chrome --version
 
       - name: Testleri headless modda calistir
-        run: mvn -B test -Dheadless=true
+        run: mvn -B test
 
       - name: Rapor ve ekran goruntulerini yukle
         if: always()

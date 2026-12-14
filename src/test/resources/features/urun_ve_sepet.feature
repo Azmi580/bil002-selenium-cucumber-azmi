@@ -37,3 +37,4 @@ Feature: Ürün Sıralama ve Sepet Yönetimi
     Then sepette "Sauce Labs Backpack" ürünü bulunmamalıdır
     And sepette "Sauce Labs Bike Light" ürünü bulunmalıdır
     And sepet rozetindeki ürün sayısı 1 olmalıdır
+

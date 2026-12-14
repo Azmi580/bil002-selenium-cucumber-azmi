@@ -29,3 +29,4 @@ Feature: Kullanıcı Girişi ve Oturum Yönetimi
     When "standard_user" kullanıcı adı ve "yanlis_sifre" şifresi ile giriş yapılır
     And hata mesajı kapatma düğmesine tıklanır
     Then hata mesajı artık görünmemelidir
+

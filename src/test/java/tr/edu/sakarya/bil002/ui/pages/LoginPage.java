@@ -1,6 +1,7 @@
 package tr.edu.sakarya.bil002.ui.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import tr.edu.sakarya.bil002.ui.driver.DriverFactory;
 
@@ -15,32 +16,36 @@ public class LoginPage extends BasePage {
     private static final By ERROR_MESSAGE = By.cssSelector("[data-test='error']");
     private static final By ERROR_CLOSE_BUTTON = By.cssSelector("[data-test='error-button']");
 
-    public LoginPage(WebDriver driver){
+    public LoginPage(WebDriver driver) {
         super(driver);
     }
 
-    public void ac(){
+    public void ac() {
         driver.get(DriverFactory.getBaseUrl());
         waitVisible(USERNAME_INPUT);
     }
 
-    public void girisYap(String kullaniciAdi, String sifre){
+    public void girisYap(String kullaniciAdi, String sifre) {
         type(USERNAME_INPUT, kullaniciAdi);
         type(PASSWORD_INPUT, sifre);
         click(LOGIN_BUTTON);
     }
 
-    public String hataMesajiniAl(){
+    public String hataMesajiniAl() {
         return getText(ERROR_MESSAGE);
     }
 
-    public void hataMesajiniKapat(){
+    public void hataMesajiniKapat() {
         click(ERROR_CLOSE_BUTTON);
         waitInvisible(ERROR_MESSAGE);
     }
 
     public boolean hataMesajiKapandiMi() {
-        return waitInvisible(ERROR_MESSAGE);
+        try {
+            return waitInvisible(ERROR_MESSAGE);
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public boolean girisFormuGorunurMu() {

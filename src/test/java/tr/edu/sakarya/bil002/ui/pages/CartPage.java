@@ -4,7 +4,6 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
-import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,15 +27,18 @@ public class CartPage extends BasePage {
     }
 
     public boolean sayfadaMi() {
-        return waitUrlContains("/cart.html")
+        return waitUrlContainsSafe("/cart.html")
+                && isVisible(PAGE_TITLE)
                 && "Your Cart".equals(getText(PAGE_TITLE));
     }
 
     public List<String> sepettekiUrunAdlari() {
-        if (!isVisible(CART_ITEM_NAMES, Duration.ofSeconds(1))) {
+        waitVisible(PAGE_TITLE);
+        List<WebElement> ogeler = driver.findElements(CART_ITEM_NAMES);
+        if (ogeler.isEmpty()) {
             return Collections.emptyList();
         }
-        return findAllVisible(CART_ITEM_NAMES).stream()
+        return ogeler.stream()
                 .map(WebElement::getText)
                 .collect(Collectors.toList());
     }
@@ -50,10 +52,5 @@ public class CartPage extends BasePage {
 
     public void odemeyeGec() {
         click(CHECKOUT_BUTTON);
-    }
-
-    private String urunKartiXpath(String urunAdi) {
-        return "//div[@data-test='inventory-item'][.//div[@data-test='inventory-item-name' "
-                + "and normalize-space()=" + xpathLiteral(urunAdi) + "]]";
     }
 }

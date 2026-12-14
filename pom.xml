@@ -21,7 +21,7 @@
         <junit.jupiter.version>5.10.3</junit.jupiter.version>
         <junit.platform.version>1.10.3</junit.platform.version>
 
-        <headless>false</headless>
+        <headless>true</headless>
         <baseUrl>https://www.saucedemo.com</baseUrl>
         <timeoutSeconds>10</timeoutSeconds>
     </properties>
@@ -80,9 +80,9 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
                 <configuration>
+                    <argLine>-Djava.util.logging.config.file=${project.basedir}/src/test/resources/logging.properties</argLine>
                     <includes>
                         <include>**/CucumberTestRunner.java</include>
-                        <include>**/*Test.java</include>
                     </includes>
                     <systemPropertyVariables>
                         <headless>${headless}</headless>

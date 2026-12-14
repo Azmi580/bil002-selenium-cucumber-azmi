@@ -3,6 +3,7 @@ package tr.edu.sakarya.bil002.ui.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,6 +15,7 @@ public class InventoryPage extends BasePage {
 
     private static final By PAGE_TITLE = By.cssSelector("[data-test='title']");
     private static final By SORT_DROPDOWN = By.cssSelector("[data-test='product-sort-container']");
+    private static final By ACTIVE_SORT_OPTION = By.cssSelector("[data-test='active-option']");
     private static final By ITEM_NAMES = By.cssSelector("[data-test='inventory-item-name']");
     private static final By ITEM_PRICES = By.cssSelector("[data-test='inventory-item-price']");
 
@@ -22,12 +24,14 @@ public class InventoryPage extends BasePage {
     }
 
     public boolean sayfadaMi() {
-        return waitUrlContains("/inventory.html")
+        return waitUrlContainsSafe("/inventory.html")
+                && isVisible(PAGE_TITLE)
                 && "Products".equals(getText(PAGE_TITLE));
     }
 
     public void sirala(String secenekMetni) {
         selectByVisibleText(SORT_DROPDOWN, secenekMetni);
+        wait.until(ExpectedConditions.textToBe(ACTIVE_SORT_OPTION, secenekMetni));
     }
 
     public List<String> urunAdlariniAl() {
@@ -46,10 +50,5 @@ public class InventoryPage extends BasePage {
         String kartXpath = urunKartiXpath(urunAdi);
         click(By.xpath(kartXpath + "//button[starts-with(@data-test,'add-to-cart')]"));
         waitVisible(By.xpath(kartXpath + "//button[starts-with(@data-test,'remove')]"));
-    }
-
-    private String urunKartiXpath(String urunAdi) {
-        return "//div[@data-test='inventory-item'][.//div[@data-test='inventory-item-name' "
-                + "and normalize-space()=" + xpathLiteral(urunAdi) + "]]";
     }
 }
