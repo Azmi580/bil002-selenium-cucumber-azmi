@@ -1,0 +1,39 @@
+name: UI Test Altyapi CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodu cek
+        uses: actions/checkout@v4
+
+      - name: Java 17 kurulumu
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Google Chrome kurulumu
+        uses: browser-actions/setup-chrome@v1
+        with:
+          install-chromedriver: true
+
+      - name: Testleri headless modda calistir
+        run: mvn -B test -Dheadless=true
+
+      - name: Rapor ve ekran goruntulerini yukle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-reports-and-screenshots
+          path: |
+            target/cucumber-reports
+            target/screenshots
+          if-no-files-found: ignore
