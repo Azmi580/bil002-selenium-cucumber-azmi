@@ -194,6 +194,31 @@ public class BasePage {
         return driver.getTitle();
     }
 
+    /**
+     * Metni XPath 1.0 string literal olarak guvenle kacislar.
+     * Tek tirnak iceren metinlerde XPath sozdizimi kirilmasini onlemek icin
+     * {@code concat(...)} ifadesi uretir.
+     *
+     * @param value XPath ifadesine gomulecek metin
+     * @return guvenli XPath string literal ifadesi
+     */
+    protected static String xpathLiteral(String value) {
+        Objects.requireNonNull(value, "XPath metin degeri null olamaz.");
+        if (!value.contains("'")) {
+            return "'" + value + "'";
+        }
+        String[] parts = value.split("'", -1);
+        StringBuilder builder = new StringBuilder("concat(");
+        for (int i = 0; i < parts.length; i++) {
+            if (i > 0) {
+                builder.append(", \"'\", ");
+            }
+            builder.append("'").append(parts[i]).append("'");
+        }
+        builder.append(")");
+        return builder.toString();
+    }
+
     private static long resolveTimeoutSeconds() {
         String configuredTimeout = System.getProperty("timeoutSeconds");
         if (configuredTimeout == null || configuredTimeout.isBlank()) {

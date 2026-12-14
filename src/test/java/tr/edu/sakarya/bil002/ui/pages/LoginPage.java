@@ -4,7 +4,10 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import tr.edu.sakarya.bil002.ui.driver.DriverFactory;
 
-public class LoginPage extends BasePage{
+/**
+ * SauceDemo kullanici giris sayfasini temsil eden Page Object sinifi.
+ */
+public class LoginPage extends BasePage {
 
     private static final By USERNAME_INPUT = By.id("user-name");
     private static final By PASSWORD_INPUT = By.id("password");

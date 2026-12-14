@@ -4,6 +4,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import tr.edu.sakarya.bil002.ui.driver.DriverFactory;
 import tr.edu.sakarya.bil002.ui.pages.CartPage;
+import tr.edu.sakarya.bil002.ui.pages.HeaderComponent;
 import tr.edu.sakarya.bil002.ui.pages.InventoryPage;
 
 import java.util.ArrayList;
@@ -24,6 +25,10 @@ public class UrunVeSepetAdimlari {
         return new CartPage(DriverFactory.getDriver());
     }
 
+    private HeaderComponent header() {
+        return new HeaderComponent(DriverFactory.getDriver());
+    }
+
     @When("ürünler {string} seçeneğine göre sıralanır")
     public void urunlerSecenegineGoreSiralanir(String secenek) {
         inventoryPage().sirala(secenek);
@@ -36,8 +41,8 @@ public class UrunVeSepetAdimlari {
 
     @When("sepet sayfasına gidilir")
     public void sepetSayfasinaGidilir() {
-        inventoryPage().sepeteGit();
-        assertTrue(cartPage().sayfadaMi(), "Sepet (/cart.html) sayfası açılmalıydı.");
+        header().sepeteGit();
+        cartPage().sayfaYuklenmesiniBekle();
     }
 
     @When("{string} ürünü sepetten çıkarılır")
@@ -66,7 +71,7 @@ public class UrunVeSepetAdimlari {
 
     @Then("sepet rozetindeki ürün sayısı {int} olmalıdır")
     public void sepetRozetindekiUrunSayisiOlmalidir(int beklenenSayi) {
-        assertEquals(beklenenSayi, inventoryPage().sepetRozetSayisiniAl(),
+        assertEquals(beklenenSayi, header().sepetRozetSayisiniAl(),
                 "Sepet rozet sayısı beklenenden farklı.");
     }
 

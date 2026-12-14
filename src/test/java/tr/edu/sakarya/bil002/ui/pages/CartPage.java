@@ -9,6 +9,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * SauceDemo alisveris sepeti icerigini goruntuleme, urun cikarma ve odemeye gecis sayfasi.
+ */
 public class CartPage extends BasePage {
 
     private static final By PAGE_TITLE = By.cssSelector("[data-test='title']");
@@ -17,6 +20,11 @@ public class CartPage extends BasePage {
 
     public CartPage(WebDriver driver) {
         super(driver);
+    }
+
+    public void sayfaYuklenmesiniBekle() {
+        waitUrlContains("/cart.html");
+        waitVisible(PAGE_TITLE);
     }
 
     public boolean sayfadaMi() {
@@ -34,13 +42,18 @@ public class CartPage extends BasePage {
     }
 
     public void urunuSepettenCikar(String urunAdi) {
-        click(By.xpath(
-                "//div[@data-test='inventory-item'][.//div[@data-test='inventory-item-name' "
-                        + "and normalize-space()='" + urunAdi + "']]//button"
-        ));
+        String kartXpath = urunKartiXpath(urunAdi);
+        By kartLocator = By.xpath(kartXpath);
+        click(By.xpath(kartXpath + "//button[starts-with(@data-test,'remove')]"));
+        waitInvisible(kartLocator);
     }
 
     public void odemeyeGec() {
         click(CHECKOUT_BUTTON);
+    }
+
+    private String urunKartiXpath(String urunAdi) {
+        return "//div[@data-test='inventory-item'][.//div[@data-test='inventory-item-name' "
+                + "and normalize-space()=" + xpathLiteral(urunAdi) + "]]";
     }
 }
